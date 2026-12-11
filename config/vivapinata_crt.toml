@@ -31,7 +31,11 @@
 #   XMemCpy : VMX (`lvx`/`stvx`) copy, `cmplwi cr6,r5,16` fast-path check
 #   Rtl*Heap: called right after GetProcessHeap() (returns a global HANDLE)
 
-[rexcrt]
+# Nothing is offloaded yet. ReXGlue 0.14 rejects a [rexcrt] table (renamed
+# to [shim]) and stops codegen even when the table is empty, so the header
+# stays commented. Uncomment [rexcrt] for the Windows SDK, or use [shim]
+# for 0.14, once these addresses are filled in.
+#[rexcrt]
 # --- first codegen: empty ---
 #memcpy  = 0x00000000
 #memset  = 0x00000000
