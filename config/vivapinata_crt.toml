@@ -1,8 +1,8 @@
-# vivapinata_crt.toml - native CRT offloading ([shim])
+# vivapinata_crt.toml - native CRT offloading ([rexcrt])
 #
 # Included from vivapinata_manifest.toml.
 #
-# `[shim] Name = 0xADDR` renames the graph node to rexcrt_<Name>, does NOT
+# `[rexcrt] Name = 0xADDR` renames the graph node to rexcrt_<Name>, does NOT
 # recompile its body, and the SDK links its native implementation
 # (rexglue-sdk kernel/crt/{memory,string,file,heap,threading}.cpp).
 #
@@ -31,7 +31,11 @@
 #   XMemCpy : VMX (`lvx`/`stvx`) copy, `cmplwi cr6,r5,16` fast-path check
 #   Rtl*Heap: called right after GetProcessHeap() (returns a global HANDLE)
 
-[shim]
+# Nothing is offloaded yet. ReXGlue 0.14 rejects a [rexcrt] table (renamed
+# to [shim]) and stops codegen even when the table is empty, so the header
+# stays commented. Uncomment [rexcrt] for the Windows SDK, or use [shim]
+# for 0.14, once these addresses are filled in.
+#[rexcrt]
 # --- first codegen: empty ---
 #memcpy  = 0x00000000
 #memset  = 0x00000000

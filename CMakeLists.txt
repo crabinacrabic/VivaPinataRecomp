@@ -65,8 +65,6 @@ endif()
 # generated/rexglue.cmake treats a non-empty REXSDK_VERSION as an EXACT
 # find_package() pin; clear it so the installed 0.10.0.x package is accepted.
 set(REXSDK_VERSION "")
-# The fetched SDK is not on the default search path.
-list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/rexglue/${REXSDK_PLATFORM}")
 
 # Bootstrap for a tree that has never run codegen. rexglue.cmake only creates
 # the vivapinata_recomp OBJECT library when generated/default/sources.cmake
@@ -96,11 +94,13 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${VIVAPINATA_GENERATED_SOURCES}")
 
 if(WIN32)
-include(generated/rexglue.cmake)
+    include(generated/rexglue.cmake)
 else()
-# 0.14 no longer reads generated/rexglue.cmake. Codegen runs from the SDK.
-find_package(rexglue 0.14.0 REQUIRED CONFIG)
-rexglue_project(vivapinata OUTPUT_DIR generated/default)
+    # 0.14 no longer reads generated/rexglue.cmake. Codegen runs from the SDK.
+    # The fetched SDK is not on the default search path.
+    list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/rexglue/${REXSDK_PLATFORM}")
+    find_package(rexglue 0.14.0 REQUIRED CONFIG)
+    rexglue_project(vivapinata OUTPUT_DIR generated/default)
 endif()
 
 # Host sources. game_fixes.h (all guest overrides) is included from main.cpp

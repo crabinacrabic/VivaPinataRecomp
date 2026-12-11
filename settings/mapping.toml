@@ -9,8 +9,9 @@
 # (camera). TiP-Recomp went further with a raw-mouse cursor driver
 # (CursorHooks) - a later phase here.
 
-# "sdl", "xinput" or "nop". OnPreSetup picks sdl on Linux and xinput on Windows.
-input_backend = "sdl"
+# "sdl", "xinput" or "nop". OnPreSetup forces "xinput" before this file is
+# read on the first pass; set it here to override.
+input_backend = "xinput"
 
 # Extra SDL gamepad mappings (file staged next to the exe by CMakeLists.txt).
 hid_mappings_file = "gamecontrollerdb.txt"

@@ -43,12 +43,19 @@
 #include "generated/default/vivapinata_pch.h"
 #include "generated/default/vivapinata_funcs.h"
 
-#include <rex/ppc/hook.h>
-
 #include <cstdint>
 #include <cstring>
 
-// ReXGlue 0.14 removed rex/cvar.h. This terrain fix does not read settings.
+#if defined(_WIN32)
+#include <rex/hook.h>
+#include "game_constants.h"
+#include "game_cvars.h"
+#include "game_timing.h"
+#else
+// 0.14 moved these macros to rex/ppc/hook.h and dropped rex/cvar.h, which
+// the Windows game headers include. This terrain fix does not read settings.
+#include <rex/ppc/hook.h>
+#endif
 
 // ---------------------------------------------------------------------------
 // 0. Status
@@ -106,7 +113,11 @@ static inline uint16_t VpF32ToF16Xenos(uint32_t bits) {
 // guest halfwords 0..3 = host u16[7..4]. Guest words 2,3 (host u32[1..0])
 // keep the source floats, exactly as the generated code leaves them.
 void VpFixVpkd3d128Float16x4(PPCVRegister& v0, PPCFPSCRRegister& fpscr) {
+#if defined(_WIN32)
+  fpscr.enableFlushMode();
+#else
   fpscr.EnableFlushMode();
+#endif
   const uint32_t x = v0.u32[3], y = v0.u32[2], z = v0.u32[1], w = v0.u32[0];
   v0.u16[7] = VpF32ToF16Xenos(x);
   v0.u16[6] = VpF32ToF16Xenos(y);
