@@ -350,7 +350,7 @@ namespace vp_tools
     // Drawn with each game frame: the numbers change twice a second, and
     // repainting at the display rate would itself disturb the frame pacing it
     // shows (vsync waits on a busy GPU).
-    bool NeedsContinuousRepaint() const override { return false; }
+    bool NeedsContinuousRepaint() const { return false; }
 
   protected:
     void OnDraw(ImGuiIO &io) override
@@ -447,21 +447,7 @@ namespace vp_tools
       ImGui::TextColored(dim, "%s", note);
     }
 
-    using RenderTargetPath = rex::graphics::CommandProcessor::RenderTargetPath;
-
-    // The render target path the command processor actually uses (the setting
-    // only says what was asked for: without interlock / ROV support the SDK
-    // falls back to host render targets).
-    static RenderTargetPath ActualRenderTargetPath()
-    {
-      rex::Runtime *rt = rex::Runtime::instance();
-      auto *gs = rt ? static_cast<rex::graphics::GraphicsSystem *>(rt->graphics_system()) : nullptr;
-      const rex::graphics::CommandProcessor *cp = gs ? gs->command_processor() : nullptr;
-      return cp ? cp->render_target_path() : RenderTargetPath::kUnknown;
-    }
-
-    // API, render target path and readback as the GPU plugin set them up.
-    // degraded: Accurate was asked for but is not what runs.
+    // ReXGlue 0.10.1 does not report which render-target path is active.
     static std::string RenderModeText(bool ru, bool &degraded)
     {
       degraded = false;
@@ -471,28 +457,7 @@ namespace vp_tools
         return ru ? "D3D12 (Vulkan недоступен)" : "D3D12 (Vulkan unavailable)";
       }
       const bool vulkan = vp_launcher::NormalizedBackend(vp_launcher::ActiveBackend()) == "vulkan";
-      const bool exact_asked = vulkan ? rex::cvar::Query<std::string>("render_target_path_vulkan") == "fsi"
-                                      : rex::cvar::Query<std::string>("render_target_path_d3d12") == "rov";
-      std::string text = vulkan ? "Vulkan, " : "D3D12, ";
-      switch (ActualRenderTargetPath())
-      {
-      case RenderTargetPath::kPixelShaderInterlock:
-        text += ru ? (vulkan ? "точная EDRAM (FSI)" : "точная EDRAM (ROV)")
-                   : (vulkan ? "exact EDRAM (FSI)" : "exact EDRAM (ROV)");
-        break;
-      case RenderTargetPath::kHostRenderTargets:
-        text += vulkan ? "FBO" : "RTV";
-        if (exact_asked)
-        {
-          degraded = true;
-          text += ru ? (vulkan ? " (FSI не поддерживается)" : " (ROV не поддерживается)")
-                     : (vulkan ? " (no FSI support)" : " (no ROV support)");
-        }
-        break;
-      default:
-        text += ru ? "путь рендера ещё не выбран" : "render path not set up yet";
-        break;
-      }
+      std::string text = vulkan ? "Vulkan" : "D3D12";
       text += ", readback " + rex::cvar::Query<std::string>("readback_resolve");
       return text;
     }

@@ -497,7 +497,7 @@ namespace vp_tools
 
     // Closed, the dialog only polls F1 / Back, which the paint of each game
     // frame is often enough for; open, the menu needs input at the display rate.
-    bool NeedsContinuousRepaint() const override { return open_; }
+    bool NeedsContinuousRepaint() const { return open_; }
 
   protected:
     void OnDraw(ImGuiIO &io) override

@@ -38,10 +38,12 @@ if(REXSDK_PLATFORM STREQUAL "win-amd64")
     set(REXSDK_RELEASE_URL
         "https://github.com/crabinacrabic/rexglue-sdk-RED-Edition-LAVA/releases/download/red-edition-lava-20261123-dae24e8")
 else()
-    # The upstream nightly the project was scaffolded with (no Accurate mode).
-    set(REXSDK_VERSION "0.10.0.8-dev.g1406e1b")
+    # The September 2026 nightly this tree names is no longer published.
+    # v0.14.0 is the Linux SDK whose Vulkan plugin includes the GPU fixes
+    # missing from 0.10.1. Accurate mode stays Windows-only.
+    set(REXSDK_VERSION "0.14.0")
     set(REXSDK_RELEASE_URL
-        "https://github.com/rexglue/rexglue-sdk/releases/download/nightly-20260915-1406e1b7")
+        "https://github.com/rexglue/rexglue-sdk/releases/download/v0.14.0")
 endif()
 # Overridable for tests (for example a file:// URL to a local archive).
 set(REXSDK_RELEASE_URL_OVERRIDE "" CACHE STRING "Download URL of the ReXGlue SDK release (empty: pinned)")
@@ -63,6 +65,8 @@ endif()
 # generated/rexglue.cmake treats a non-empty REXSDK_VERSION as an EXACT
 # find_package() pin; clear it so the installed 0.10.0.x package is accepted.
 set(REXSDK_VERSION "")
+# The fetched SDK is not on the default search path.
+list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/rexglue/${REXSDK_PLATFORM}")
 
 # Bootstrap for a tree that has never run codegen. rexglue.cmake only creates
 # the vivapinata_recomp OBJECT library when generated/default/sources.cmake
@@ -91,7 +95,13 @@ endif()
 # file names change), so new recomp units are compiled and linked.
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${VIVAPINATA_GENERATED_SOURCES}")
 
+if(WIN32)
 include(generated/rexglue.cmake)
+else()
+# 0.14 no longer reads generated/rexglue.cmake. Codegen runs from the SDK.
+find_package(rexglue 0.14.0 REQUIRED CONFIG)
+rexglue_project(vivapinata OUTPUT_DIR generated/default)
+endif()
 
 # Host sources. game_fixes.h (all guest overrides) is included from main.cpp
 # exactly once - it defines strong symbols and must live in a single TU.
@@ -108,7 +118,12 @@ endif()
 
 # Links rex::runtime, adds the generated OBJECT library vivapinata_recomp,
 # wires the vivapinata_codegen dependency and loads the xenos GPU plugin.
-rexglue_setup_target(vivapinata GPU_PLUGINS xenos)
+if(WIN32)
+    rexglue_setup_target(vivapinata GPU_PLUGINS xenos)
+else()
+    # 0.14 copies every runtime module, including the Vulkan GPU plugin.
+    rexglue_setup_target(vivapinata)
+endif()
 
 # debug_tools.h uses plain fopen for its log files; silence the UCRT
 # "consider fopen_s" deprecation warning on the host TU.

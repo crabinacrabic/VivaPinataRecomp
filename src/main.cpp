@@ -39,8 +39,17 @@ double roundeven(double x) {
 
 #include "generated/default/vivapinata_init.h"
 #include "game_fixes.h"
+#if defined(_WIN32)
 #include "vp_tools/hooks.h"
-
 #include "vivapinata_app.h"
-
 REX_DEFINE_APP(vivapinata, VivapinataApp::Create)
+#else
+// ReXGlue 0.14 starts the title directly. The 0.10 launcher and the tools
+// menu call APIs that SDK removed (rex/cvar.h, ReXApp).
+#include <rex/app/title_app.h>
+class VivapinataApp : public rex::app::TitleApp {
+ public:
+  VivapinataApp() : TitleApp("vivapinata", kPPCImageConfig) {}
+};
+REX_TITLE_APP(VivapinataApp)
+#endif

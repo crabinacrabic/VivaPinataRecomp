@@ -75,9 +75,11 @@ public:
     vp_launcher::MigrateLegacyRenderMode(utils::SettingsDir() / "launcher.toml");
     utils::LoadSettingsFiles();
 
-    // Native XInput avoids SDL controller-mapping surprises on Windows;
-    // settings/mapping.toml can still override input_backend.
+    // 0.10 selected a backend here. 0.14 loads the SDL input module on Linux
+    // and has no input_backend setting. Windows still uses the older SDK.
+#if defined(_WIN32)
     REXCVAR_SET(input_backend, "xinput");
+#endif
 
     std::string backend = REXCVAR_GET(graphics_backend);
     vp_launcher::ActiveBackend() = backend;
@@ -203,10 +205,14 @@ public:
         {
           return false;
         }
+        // Wayland often never marks the window focused, which dropped the pad
+        // for the whole session. Windows still requires focus.
+#if defined(_WIN32)
         if (window() && !window()->HasFocus())
         {
           return false;
         }
+#endif
         return !imgui_drawer() || !imgui_drawer()->GetIO().WantCaptureMouse;
       });
     }

@@ -15,16 +15,20 @@
 
 namespace vp_tools
 {
-  using PresentStats = rex::ui::Presenter::PresentStats;
-
-  // The last complete window (about 1 s); window_seconds is 0 before the first.
-  inline PresentStats CurrentPresentStats()
+  // ReXGlue 0.10.1 has no Presenter::PresentStats. That readout is in the
+  // Windows SDK only, so the overlay reports that there is no data.
+  struct PresentStats
   {
-    rex::Runtime *rt = rex::Runtime::instance();
-    auto *gs = rt ? static_cast<rex::graphics::GraphicsSystem *>(rt->graphics_system()) : nullptr;
-    rex::ui::Presenter *presenter = gs ? gs->presenter() : nullptr;
-    return presenter ? presenter->GetPresentStats() : PresentStats{};
-  }
+    double window_seconds = 0;
+    uint64_t guest_frames = 0;
+    double guest_interval_avg_ms = 0;
+    double guest_interval_stddev_ms = 0;
+    double guest_interval_min_ms = 0;
+    double guest_interval_max_ms = 0;
+    uint64_t presents = 0;
+  };
+
+  inline PresentStats CurrentPresentStats() { return {}; }
 
   // "frames 30.0/s, 33.3 ± 2.9 ms (30-37), presents 165/s"
   inline std::string PresentStatsText(const PresentStats &p, bool ru)
